@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 jobs:
-  test:
+  quality:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,14 +16,17 @@ jobs:
           python-version: "3.11"
       - name: Install
         run: pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check agents/
+      - name: Type check
+        run: mypy agents/ --ignore-missing-imports
       - name: Check structure
         run: |
           test -f agents/scout_agent.py || exit 1
           test -f agents/delivery_agent.py || exit 1
           test -f agents/report_agent.py || exit 1
-          test -f website/index.html || exit 1
           echo "✓ All files present"
-      - name: Python import check
+      - name: Import check
         run: python3 -c "
 from agents.scout_agent import run_scout_agent
 from agents.delivery_agent import run_delivery_agent

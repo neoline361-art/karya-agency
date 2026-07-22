@@ -86,10 +86,10 @@ def send_evening_report() -> None:
     total_revenue = sum(c["fields"].get("Revenue", 0) for c in all_clients)
     maintenance_price = config.service_prices["maintenance"]
 
-    approved = sum(1 for l in todays_leads if l["fields"].get("Status") == "Approved")
-    rejected = sum(1 for l in todays_leads if l["fields"].get("Status") == "Rejected")
-    pending = sum(1 for l in todays_leads if l["fields"].get("Status") == "Pending Approval")
-    responded = sum(1 for l in todays_leads if l["fields"].get("Status") == "Responded")
+    approved = sum(1 for lead in todays_leads if lead["fields"].get("Status") == "Approved")
+    rejected = sum(1 for lead in todays_leads if lead["fields"].get("Status") == "Rejected")
+    pending = sum(1 for lead in todays_leads if lead["fields"].get("Status") == "Pending Approval")
+    responded = sum(1 for lead in todays_leads if lead["fields"].get("Status") == "Responded")
 
     send_telegram(
         f"🌙 {config.agency_name.upper()} - EVENING REPORT\n{today.strftime('%d %B %Y')}\n\n"
@@ -125,7 +125,6 @@ def send_weekly_report() -> None:
     total_revenue = sum(c["fields"].get("Revenue", 0) for c in all_clients)
     maintenance_price = config.service_prices["maintenance"]
     chatbot_price = config.service_prices["chatbot"]
-    lead_price = config.service_prices["lead_capture"]
     auto_price = config.service_prices["automation"]
 
     send_telegram(
