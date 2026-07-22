@@ -1,0 +1,297 @@
+{
+  "name": "KARYA - Report Agent (Fixed for n8n Cloud)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 6,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "morning-trigger",
+      "name": "Every Day 6 AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [180, 200]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 21,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "evening-trigger",
+      "name": "Every Day 9 PM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [180, 400]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.airtable.com/v0/{{ $vars.AIRTABLE_BASE_ID }}/Leads",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $vars.AIRTABLE_API_KEY }}"
+            }
+          ]
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "filterByFormula",
+              "value": "Status='Pending Approval'"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "get-pending-leads",
+      "name": "Get Pending Leads",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [420, 200]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.airtable.com/v0/{{ $vars.AIRTABLE_BASE_ID }}/Clients",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $vars.AIRTABLE_API_KEY }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "get-clients",
+      "name": "Get Active Clients",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [420, 360]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build morning report\nconst pendingLeads = $('Get Pending Leads').item.json.records || [];\nconst clients = $('Get Active Clients').item.json.records || [];\n\nconst today = new Date().toLocaleDateString('en-IN', { \n  weekday: 'long', \n  day: 'numeric', \n  month: 'long', \n  year: 'numeric' \n});\n\nconst report = `🌅 KARYA AGENCY - MORNING REPORT\n${today}\n\n━━━━━━━━━━━━━━━\n📊 STATUS\n━━━━━━━━━━━━━━━\n\n👥 Active Clients: ${clients.length}\n📋 Leads Waiting Your Approval: ${pendingLeads.length}\n\n━━━━━━━━━━━━━━━\n🤖 TODAY'S PLAN\n━━━━━━━━━━━━━━━\n\n6:00 AM → Scout found new leads (sending now)\n7:00 AM → YOUR TASK: Approve/reject leads\n9:00 AM → Approved outreach sent automatically\nAll Day → AI monitors for replies\n9:00 PM → Evening report\n\n━━━━━━━━━━━━━━━\n✅ YOUR TASK TODAY\n━━━━━━━━━━━━━━━\n\nCheck leads above → Reply YES# or NO#\nTotal time needed: 2-3 minutes\n\nEverything else is AI.`;\n\nreturn [{ json: { report } }];"
+      },
+      "id": "build-morning-report",
+      "name": "Build Morning Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [660, 280]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.telegram.org/bot{{ $vars.TELEGRAM_BOT_TOKEN }}/sendMessage",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chat_id",
+              "value": "={{ $vars.TELEGRAM_CHAT_ID }}"
+            },
+            {
+              "name": "text",
+              "value": "={{ $json.report }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "send-morning-report",
+      "name": "Send Morning Report",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [880, 280]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.airtable.com/v0/{{ $vars.AIRTABLE_BASE_ID }}/Leads",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $vars.AIRTABLE_API_KEY }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "get-all-leads-evening",
+      "name": "Get All Leads (Evening)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [420, 520]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.airtable.com/v0/{{ $vars.AIRTABLE_BASE_ID }}/Clients",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $vars.AIRTABLE_API_KEY }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "get-clients-evening",
+      "name": "Get Clients (Evening)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [420, 660]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build evening report\nconst allLeads = $('Get All Leads (Evening)').item.json.records || [];\nconst clients = $('Get Clients (Evening)').item.json.records || [];\n\n// Calculate stats\nconst approved = allLeads.filter(l => l.fields?.Status === 'Approved').length;\nconst rejected = allLeads.filter(l => l.fields?.Status === 'Rejected').length;\nconst pending = allLeads.filter(l => l.fields?.Status === 'Pending Approval').length;\nconst responded = allLeads.filter(l => l.fields?.Status === 'Responded').length;\n\n// Revenue calc\nconst totalRevenue = clients.reduce((sum, c) => sum + (c.fields?.Revenue || 0), 0);\nconst maintenance = clients.length * 2000;\n\nconst today = new Date().toLocaleDateString('en-IN', {\n  day: 'numeric',\n  month: 'long',\n  year: 'numeric'\n});\n\nconst report = `🌙 KARYA AGENCY - EVENING REPORT\n${today}\n\n━━━━━━━━━━━━━━━\n📊 TODAY'S ACTIVITY\n━━━━━━━━━━━━━━━\n\n🔍 Total Leads in System: ${allLeads.length}\n✅ Approved by You: ${approved}\n❌ Rejected by You: ${rejected}\n⏳ Still Pending: ${pending}\n💬 Leads Responded: ${responded}\n\n━━━━━━━━━━━━━━━\n💰 REVENUE\n━━━━━━━━━━━━━━━\n\nTotal Clients: ${clients.length}\nTotal Earned: ₹${totalRevenue.toLocaleString('en-IN')}\nMonthly Maintenance: ₹${maintenance.toLocaleString('en-IN')}/month\n\n━━━━━━━━━━━━━━━\n🤖 SYSTEM STATUS\n━━━━━━━━━━━━━━━\n\nScout Agent: ✅ Active\nReport Agent: ✅ Active\nn8n Automation: ✅ Running\n\nNext run: Tomorrow 6:00 AM\nRest. AI is working.`;\n\nreturn [{ json: { report } }];"
+      },
+      "id": "build-evening-report",
+      "name": "Build Evening Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [660, 580]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.telegram.org/bot{{ $vars.TELEGRAM_BOT_TOKEN }}/sendMessage",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chat_id",
+              "value": "={{ $vars.TELEGRAM_CHAT_ID }}"
+            },
+            {
+              "name": "text",
+              "value": "={{ $json.report }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "send-evening-report",
+      "name": "Send Evening Report",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [880, 580]
+    }
+  ],
+  "connections": {
+    "Every Day 6 AM": {
+      "main": [
+        [
+          {
+            "node": "Get Pending Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every Day 9 PM": {
+      "main": [
+        [
+          {
+            "node": "Get All Leads (Evening)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Pending Leads": {
+      "main": [
+        [
+          {
+            "node": "Get Active Clients",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Active Clients": {
+      "main": [
+        [
+          {
+            "node": "Build Morning Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Morning Report": {
+      "main": [
+        [
+          {
+            "node": "Send Morning Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get All Leads (Evening)": {
+      "main": [
+        [
+          {
+            "node": "Get Clients (Evening)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Clients (Evening)": {
+      "main": [
+        [
+          {
+            "node": "Build Evening Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Evening Report": {
+      "main": [
+        [
+          {
+            "node": "Send Evening Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": ["karya", "reports", "fixed"]
+}

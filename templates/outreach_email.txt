@@ -1,0 +1,17 @@
+Subject: Quick Question About {business_name}
+
+Hi {owner_name},
+
+I came across {business_name} and noticed you're doing great work in {location}.
+
+I run Karya Agency — we help local businesses in Karnataka set up WhatsApp chatbots so they never miss a customer inquiry.
+
+Just a quick question: Are you currently using any automated system to handle customer inquiries on WhatsApp?
+
+We recently helped a similar business in {location} reduce their response time from hours to seconds.
+
+Happy to share a quick demo if interested — no commitment, takes 5 minutes.
+
+Best regards,
+Karya Agency
+Ramanagara, Karnataka

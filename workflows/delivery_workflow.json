@@ -1,0 +1,25 @@
+{
+  "name": "Delivery Workflow",
+  "nodes": [
+    {
+      "id": "webhook",
+      "name": "Payment Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "parameters": {
+        "path": "payment-webhook",
+        "responseMode": "lastNode"
+      }
+    },
+    {
+      "id": "python",
+      "name": "Run Delivery Agent",
+      "type": "n8n-nodes-base.executeCommand",
+      "parameters": {
+        "command": "python3 agents/delivery_agent.py"
+      }
+    }
+  ],
+  "connections": {
+    "webhook": { "main": [[ { "node": "python", "type": "main" } ]] }
+  }
+}

@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: pip install -r requirements.txt
+      - name: Check structure
+        run: |
+          test -f agents/scout_agent.py || exit 1
+          test -f agents/delivery_agent.py || exit 1
+          test -f agents/report_agent.py || exit 1
+          test -f website/index.html || exit 1
+          echo "✓ All files present"
+      - name: Python import check
+        run: python3 -c "
+from agents.scout_agent import run_scout_agent
+from agents.delivery_agent import run_delivery_agent
+from agents.report_agent import send_morning_report
+print('✓ All agents importable')
+"
