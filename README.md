@@ -35,15 +35,15 @@ REPORT AGENT → Daily summary every morning and evening
 
 | Service | Price | Delivery |
 |---------|-------|----------|
-| WhatsApp Chatbot | ₹8,000 | 3 days |
-| Lead Capture System | ₹12,000 | 5 days |
-| Business Automation | ₹15,000 | 7 days |
-| Monthly Maintenance | ₹2,000/mo | Ongoing |
+| WhatsApp Chatbot | ~~₹8,000~~ **₹3,999** | 3 days |
+| Lead Capture System | ~~₹12,000~~ **₹5,999** | 5 days |
+| Business Automation | ~~₹15,000~~ **₹7,999** | 7 days |
+| Monthly Maintenance | ~~₹2,000/mo~~ **₹999/mo** | Ongoing |
 
 ## Quick Start
 
 ```bash
-pip install -r requirements.txt
+pip install -e ".[dev]"
 
 # Set environment variables (see .env.example)
 export GEMINI_API_KEY="your_key"

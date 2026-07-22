@@ -62,7 +62,7 @@ echo ""
 
 # Install dependencies
 echo "Installing Python dependencies..."
-pip install requests python-telegram-bot airtable-python-wrapper --quiet
+pip install -e . --quiet
 
 echo ""
 echo "Testing agents..."
